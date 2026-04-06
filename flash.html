@@ -1,0 +1,357 @@
+Here is an HTML document that combines a marketing landing page with a fully functional QR-based e-bike rental system for your campus.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>FlashMaxx · Campus eBike | Smart, Fast & Green</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #FFF9F2;
+            color: #1F2937;
+        }
+        /* ---------- LANDING PAGE STYLES (MARKETING) ---------- */
+        .landing-container {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #FFF9F2;
+            border-radius: 0;
+            overflow-x: hidden;
+        }
+        .hero {
+            background: linear-gradient(135deg, #FFF2E5 0%, #FFE4D0 100%);
+            padding: 40px 24px 48px;
+            border-radius: 0 0 48px 48px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F97316, #EA580C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: #3B2A1F;
+            margin: 16px 0 24px;
+        }
+        .btn-start {
+            background: #F97316;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(249,115,22,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-start:active { transform: scale(0.96); }
+        .section-card {
+            background: white;
+            margin: 24px 20px;
+            padding: 24px 20px;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+        }
+        .section-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1E293B;
+        }
+        .section-title i { color: #F97316; font-size: 1.8rem; }
+        .grid-2 {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .problem-solution {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .pill-icon {
+            background: #FFF0E0;
+            border-radius: 60px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 18px;
+            margin-top: 12px;
+        }
+        .step {
+            flex: 1;
+            background: #FFFBF5;
+            padding: 20px 12px;
+            border-radius: 28px;
+            text-align: center;
+            border: 1px solid #FFE3CC;
+        }
+        .step i {
+            font-size: 2.2rem;
+            background: #F97316;
+            color: white;
+            padding: 14px;
+            border-radius: 60px;
+            width: 60px;
+            margin-bottom: 12px;
+        }
+        .benefits-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .benefit-item {
+            background: #FEF7EE;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+        }
+        .contact-info {
+            background: #1E293B;
+            color: white;
+            border-radius: 32px;
+            text-align: center;
+        }
+        .contact-info a {
+            color: #FBD38D;
+            text-decoration: none;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 24px;
+            color: #6B7280;
+        }
+        /* original app wrapper */
+        .app-wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #FFF7ED;
+            min-height: 100vh;
+            display: none; /* hidden until start ride */
+        }
+        /* preserve all original styles from existing app */
+        .header { background: white; padding: 16px 20px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .logo h1 { font-size: 1.6rem; font-weight: 800; color: #F97316; }
+        .smart-badge { background: #F97316; padding: 6px 12px; border-radius: 40px; color: white; font-size: 0.7rem; font-weight: 600; }
+        .map-container { height: 280px; margin: 12px 16px; border-radius: 24px; overflow: hidden; border: 2px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        #campusMap { height: 100%; width: 100%; }
+        .bottom-nav { background: white; display: flex; justify-content: space-around; padding: 12px 16px 20px; border-radius: 32px 32px 0 0; box-shadow: 0 -4px 12px rgba(0,0,0,0.05); position: sticky; bottom: 0; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 500; color: #6B7280; cursor: pointer; background: none; border: none; padding: 8px; border-radius: 40px; }
+        .nav-item i { font-size: 1.4rem; }
+        .nav-item.active { color: #F97316; background: #FFF0E0; }
+        .screen { display: none; padding: 0 16px 20px; }
+        .screen.active-screen { display: block; }
+        .card { background: white; border-radius: 24px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .btn-primary { background: #F97316; border: none; width: 100%; padding: 14px; border-radius: 60px; font-weight: 700; color: white; font-size: 1rem; cursor: pointer; margin-top: 12px; }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-outline { background: white; border: 1.5px solid #F97316; color: #F97316; }
+        .vehicle-option, .plan-option { display: flex; justify-content: space-between; padding: 12px; border-radius: 20px; margin-bottom: 8px; background: #FFF7ED; cursor: pointer; border: 1px solid transparent; }
+        .vehicle-option.selected, .plan-option.selected { border-color: #F97316; background: #FFF0E0; }
+        .wallet-bal { font-size: 2rem; font-weight: 800; color: #F97316; }
+        .tag { background: #FEF3C7; border-radius: 30px; padding: 4px 12px; font-size: 0.7rem; display: inline-block; }
+        .active-ride-banner { background: #FFEDD5; border-radius: 20px; padding: 14px; margin-top: 12px; }
+        .qr-reader { width: 100%; min-height: 400px; border-radius: 24px; overflow: hidden; background: #000; }
+        .qr-reader video { width: 100%; height: auto; min-height: 400px; object-fit: cover; }
+        .scanner-status { text-align: center; padding: 12px; margin-top: 12px; border-radius: 60px; font-weight: 600; font-size: 0.85rem; }
+        .status-success { background: #DCFCE7; color: #166534; }
+        .status-error { background: #FEE2E2; color: #991B1B; }
+        .status-info { background: #DBEAFE; color: #1E40AF; }
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+        .login-card { background: white; border-radius: 48px; padding: 40px 28px; width: 90%; max-width: 380px; text-align: center; }
+        .fine-badge { background: #FEE2E2; color: #B91C1C; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; }
+        .modal { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-radius: 32px 32px 0 0; padding: 24px 20px; z-index: 2100; box-shadow: 0 -4px 20px rgba(0,0,0,0.2); animation: slideUp 0.2s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .overlay-backdrop { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 2050; }
+        .transaction-item { border-bottom: 1px solid #f0f0f0; padding: 10px 0; font-size: 0.8rem; }
+        @media (max-width: 480px) { .step { min-width: 100px; } .benefits-list { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<!-- 🚀 MARKETING LANDING PAGE (Hero + Problem + Steps + Benefits + CTA + Contact) -->
+<div id="landingPage" class="landing-container">
+    <div class="hero">
+        <h1>⚡ FlashMaxx</h1>
+        <p style="font-size: 1.7rem; font-weight: 700;">Fastest way to travel inside campus 🚴</p>
+        <p>Zero waiting, eco‑friendly e‑bikes. Scan, ride & park at any station.</p>
+        <button id="startRideBtnLanding" class="btn-start"><i class="fas fa-bolt"></i> Start Ride →</button>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><i class="fas fa-balance-scale"></i> Problem ↔ Solution</div>
+        <div class="problem-solution">
+            <div class="pill-icon"><i class="fas fa-hourglass-half" style="font-size: 1.6rem; color:#F97316;"></i> <span><strong>Problem:</strong> Walking across Kalasalingam campus takes 20+ min, costly auto-rickshaws & heavy carbon footprint.</span></div>
+            <div class="pill-icon"><i class="fas fa-leaf" style="font-size: 1.6rem; color:#F97316;"></i> <span><strong>Solution:</strong> FlashMaxx dockless e-bikes – pay per minute or unlimited passes, park at any station. Smart, green, instant.</span></div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><i class="fas fa-rocket"></i> How It Works</div>
+        <div class="steps">
+            <div class="step"><i class="fas fa-qrcode"></i><h3>1. Scan QR</h3><p style="font-size:0.8rem;">Open app → scan bike QR</p></div>
+            <div class="step"><i class="fas fa-bicycle"></i><h3>2. Ride Smart</h3><p style="font-size:0.8rem;">Choose Flash Move or Miracle</p></div>
+            <div class="step"><i class="fas fa-parking"></i><h3>3. Pay & Park</h3><p style="font-size:0.8rem;">End at any station. Auto billing</p></div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><i class="fas fa-star-of-life"></i> Benefits</div>
+        <div class="benefits-list">
+            <div class="benefit-item"><i class="fas fa-stopwatch" style="font-size:1.8rem; color:#F97316;"></i><br/><strong>Save time</strong><br/>Cover campus in 5 min</div>
+            <div class="benefit-item"><i class="fas fa-coins" style="font-size:1.8rem; color:#F97316;"></i><br/><strong>Low cost</strong><br/>From ₹1/min or passes</div>
+            <div class="benefit-item"><i class="fas fa-globe-asia" style="font-size:1.8rem; color:#F97316;"></i><br/><strong>Eco‑friendly</strong><br/>Zero emission rides</div>
+            <div class="benefit-item"><i class="fas fa-shield-alt" style="font-size:1.8rem; color:#F97316;"></i><br/><strong>Smart parking</strong><br/>Live station tracking</div>
+        </div>
+    </div>
+
+    <div class="section-card contact-info" style="background: #1E293B;">
+        <i class="fas fa-headset" style="font-size: 2rem; color:#FBD38D;"></i>
+        <h3 style="margin: 12px 0;">📞 24/7 Campus Support</h3>
+        <p>📍 Helpdesk: Main Gate station | 📧 support@flashmaxx.klu.ac.in</p>
+        <p>📞 +91 98765 43210 | <i class="fab fa-instagram"></i> @flashmaxx_kare</p>
+        <button id="emergencyContactBtn" style="background:#F97316; border:none; padding:8px 20px; border-radius: 40px; margin-top: 12px; color:white; font-weight:bold;">🚨 Emergency Contact</button>
+        <p style="font-size: 0.7rem; margin-top: 12px;">📍 Available 6 AM – 11 PM | Kalasalingam Campus</p>
+    </div>
+    <footer>⚡ FlashMaxx — smarter campus mobility | Made for KLU students</footer>
+</div>
+
+<!-- ORIGINAL APP (hidden until ride starts) -->
+<div class="app-wrapper" id="appWrapper">
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card">
+            <h2>⚡ FlashMaxx</h2>
+            <p>Kalasalingam Campus eBike</p>
+            <input type="email" id="collegeEmailInput" placeholder="your.id@klu.ac.in">
+            <button class="login-btn" id="doLoginBtn">Login</button>
+            <div class="error-msg" id="loginErrorMsg"></div>
+            <div style="margin-top: 12px; font-size: 0.7rem;">🔐 Only @klu.ac.in emails</div>
+        </div>
+    </div>
+
+    <div id="dashboard" style="display: none;">
+        <div class="header">
+            <div class="logo"><h1>FlashMaxx</h1></div>
+            <div class="smart-badge"><i class="fas fa-bolt"></i> KARE</div>
+        </div>
+        <div class="suggestion-banner" style="background: white; margin: 12px 16px; padding: 12px 16px; border-radius: 24px; border-left: 5px solid #F97316; display: flex; gap: 12px;">
+            <i class="fas fa-map-pin"></i>
+            <div>
+                <div class="suggestion-text" id="nearestStationText">📍 Finding nearest station...</div>
+                <div class="suggestion-sub" id="routingText">Smart routing enabled</div>
+            </div>
+        </div>
+        <div class="map-container"><div id="campusMap"></div></div>
+        <div class="bottom-nav">
+            <button class="nav-item active" data-screen="home"><i class="fas fa-home"></i><span>Home</span></button>
+            <button class="nav-item" data-screen="scan"><i class="fas fa-qrcode"></i><span>Scan</span></button>
+            <button class="nav-item" data-screen="rentals"><i class="fas fa-bicycle"></i><span>Rentals</span></button>
+            <button class="nav-item" data-screen="wallet"><i class="fas fa-wallet"></i><span>Wallet</span></button>
+            <button class="nav-item" data-screen="profile"><i class="fas fa-user"></i><span>Profile</span></button>
+        </div>
+        <div id="homeScreen" class="screen active-screen"><div class="card"><div class="flex-between"><span><i class="fas fa-charging-station"></i> 7 Stations</span><span><i class="fas fa-bicycle"></i> <span id="totalBikesCount">0</span> Bikes</span></div><div id="activeRideWidget"></div></div></div>
+        <div id="scanScreen" class="screen"><div class="card"><h3><i class="fas fa-camera"></i> Scan QR Code</h3><p style="font-size: 0.8rem;">Position bike QR inside frame (4-digit ID)</p><div id="qr-reader" class="qr-reader"></div><div id="scannerStatus" class="scanner-status status-info"><i class="fas fa-info-circle"></i> Camera will start automatically</div><div class="text-center"><button id="retryCameraBtn" class="retry-link" style="display: none;"><i class="fas fa-sync-alt"></i> Retry Camera</button></div><hr><details><summary style="cursor: pointer; color:#F97316;">📱 Test Mode (No Camera)</summary><select id="testStationSelect"></select><button id="testUnlockBtn" class="btn-primary btn-outline">Test Unlock</button></details></div></div>
+        <div id="rentalsScreen" class="screen"><div class="card"><h3>Select Vehicle</h3><div id="vehicleSelector"><div class="vehicle-option" data-vehicle="Flash Move">Flash Move <span class="tag">₹1/min</span></div><div class="vehicle-option" data-vehicle="Flash Miracle">Flash Miracle <span class="tag">₹1.5/min</span></div></div><h3 class="mt-2">Rental Passes (Unlimited rides)</h3><div id="planSelector"><div class="plan-option" data-plan="pay_per_min">Pay per minute (no pass)</div><div class="plan-option" data-plan="day_pass">Day Pass ₹49</div><div class="plan-option" data-plan="weekly_pass">Weekly Pass ₹99</div><div class="plan-option" data-plan="monthly_pass">Monthly Pass ₹199</div></div><p class="tag" style="margin-top: 8px;"><i class="fas fa-info-circle"></i> Pass gives unlimited rides for duration</p></div></div>
+        <div id="walletScreen" class="screen"><div class="card text-center"><i class="fas fa-coins" style="font-size: 2rem; color:#F97316"></i><div class="wallet-bal" id="walletBalanceDisplay">₹250</div><button id="topupBtn" class="btn-primary" style="background:#10B981;">Add ₹100 (Quick)</button><button id="upiPaymentBtn" class="btn-primary" style="background:#1E3A8A; margin-top: 8px;"><i class="fas fa-phone-alt"></i> Pay via UPI (Add ₹100)</button><p class="tag" style="margin-top: 12px;"><i class="fas fa-shield-alt"></i> Secure UPI demo</p></div></div>
+        <div id="profileScreen" class="screen"><div class="card text-center"><i class="fas fa-user-circle" style="font-size: 3rem; color:#F97316"></i><div><strong id="profileName">Student</strong></div><div class="tag" id="profileEmail">user@klu.ac.in</div><hr><div style="text-align: left; background: #FFF7ED; border-radius: 20px; padding: 12px; margin: 12px 0;"><div class="flex-between"><i class="fas fa-gavel"></i> <strong>🏛️ College Rules & Penalties</strong></div><ul style="margin-left: 20px; margin-top: 8px; font-size: 0.8rem;"><li>🚫 Parking outside designated stations → <span class="fine-badge">₹100 fine</span></li><li>📢 Always return bike to any official FlashMaxx station</li><li>⚡ Unauthorized parking will be fined automatically via wallet</li><li>🔒 Follow campus speed limits & safety guidelines</li></ul></div><div style="text-align: left;"><div class="flex-between"><strong><i class="fas fa-history"></i> Recent Transactions & Rides</strong> <span class="tag" id="transactionCount">0</span></div><div id="transactionList" style="max-height: 220px; overflow-y: auto; margin-top: 10px;"></div></div><button id="logoutBtn" class="btn-primary btn-outline" style="margin-top: 16px;">Logout</button></div></div>
+    </div>
+</div>
+
+<script>
+    // ---------- ORIGINAL APP DATA (stations, bikes, wallet, rides) ----------
+    const stations = [
+        { id: 1, name: "Main Gate", lat: 9.576121, lng: 77.683445, bikes: 0 },
+        { id: 2, name: "9th Block", lat: 9.574653, lng: 77.675306, bikes: 0 },
+        { id: 3, name: "Library", lat: 9.574871, lng: 77.678908, bikes: 0 },
+        { id: 4, name: "COE Block", lat: 9.574319, lng: 77.676685, bikes: 0 },
+        { id: 5, name: "9th Block South", lat: 9.572412, lng: 77.675302, bikes: 0 },
+        { id: 6, name: "Ladius Hostel", lat: 9.575300, lng: 77.680500, bikes: 0 },
+        { id: 7, name: "MH-3 Hostels", lat: 9.572412, lng: 77.675302, bikes: 0 }
+    ];
+    let bikes = [
+        { id: "8826", stationId: 3, available: true }, { id: "1234", stationId: 1, available: true }, { id: "5678", stationId: 7, available: true },
+        { id: "4321", stationId: 2, available: true }, { id: "9999", stationId: 5, available: true }, { id: "2468", stationId: 4, available: true },
+        { id: "1111", stationId: 1, available: true }, { id: "2222", stationId: 3, available: true }, { id: "3333", stationId: 5, available: true },
+        { id: "4444", stationId: 6, available: true }, { id: "5555", stationId: 2, available: true }, { id: "7777", stationId: 7, available: true },
+        { id: "8888", stationId: 4, available: true }, { id: "0001", stationId: 6, available: true }, { id: "1112", stationId: 1, available: true },
+        { id: "2223", stationId: 3, available: true }, { id: "3331", stationId: 5, available: true }, { id: "4445", stationId: 6, available: true },
+        { id: "5554", stationId: 2, available: true }, { id: "7775", stationId: 7, available: true }, { id: "8886", stationId: 4, available: true },
+        { id: "0033", stationId: 6, available: true }
+    ];
+    let wallet = 250;
+    let selectedVehicle = "Flash Move";
+    let selectedPlan = "pay_per_min";
+    let activeRide = null;
+    let rideTimer = null;
+    let currentUser = null;
+    let map = null;
+    let markers = [];
+    let qrScanner = null;
+    let isScanning = false;
+    let transactions = [];
+
+    function addTransaction(type, amount, description) { const tx = { type, amount, timestamp: new Date().toLocaleString(), description }; transactions.unshift(tx); if (transactions.length > 20) transactions.pop(); updateTransactionUI(); }
+    function updateTransactionUI() { const container = document.getElementById("transactionList"); if (!container) return; if (transactions.length === 0) { container.innerHTML = '<div class="transaction-item text-center" style="color:#aaa;">No transactions yet</div>'; document.getElementById("transactionCount").innerText = "0"; return; } document.getElementById("transactionCount").innerText = transactions.length; container.innerHTML = transactions.map(tx => `<div class="transaction-item"><div class="flex-between"><span><strong>${tx.description}</strong></span><span style="font-weight:700; color:${tx.amount < 0 ? '#B91C1C' : '#10B981'}">${tx.amount >= 0 ? `+₹${tx.amount}` : `-₹${Math.abs(tx.amount)}`}</span></div><div class="transaction-time">${tx.timestamp}</div></div>`).join(''); }
+    function deductWallet(amount, reason) { if (wallet >= amount) { wallet -= amount; updateWallet(); addTransaction('debit', -amount, reason); return true; } return false; }
+    function addWalletFunds(amount, reason) { wallet += amount; updateWallet(); addTransaction('credit', amount, reason); }
+    function updateWallet() { const span = document.getElementById("walletBalanceDisplay"); if (span) span.innerHTML = `₹${wallet}`; }
+    function updateBikeCounts() { stations.forEach(s => s.bikes = 0); bikes.forEach(bike => { if (bike.available) { const station = stations.find(s => s.id === bike.stationId); if (station) station.bikes++; } }); const total = bikes.filter(b => b.available).length; if(document.getElementById("totalBikesCount")) document.getElementById("totalBikesCount").innerText = total; const testSelect = document.getElementById("testStationSelect"); if (testSelect && testSelect.options.length) { for(let i=0;i<testSelect.options.length;i++){ const opt=testSelect.options[i]; const station=stations.find(s=>s.id===parseInt(opt.value)); if(station) opt.text=`${station.name} (${station.bikes} bikes)`; } } }
+    function initMap() { const center = [9.5748, 77.679]; map = L.map('campusMap').setView(center, 16); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map); updateMarkers(); getUserLocation(); }
+    function updateMarkers() { if (!map) return; markers.forEach(m => map.removeLayer(m)); markers = []; stations.forEach(station => { const marker = L.marker([station.lat, station.lng]).bindPopup(`<b>${station.name}</b><br>🚲 ${station.bikes} bikes`); marker.addTo(map); markers.push(marker); }); }
+    function getUserLocation() { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(pos => { let nearest = stations.reduce((closest, s) => { const dist = Math.hypot(s.lat - pos.coords.latitude, s.lng - pos.coords.longitude); return dist < closest.dist ? { station: s, dist: dist } : closest; }, { station: null, dist: Infinity }); if (nearest.station) { document.getElementById("nearestStationText").innerHTML = `📍 Nearest: ${nearest.station.name}`; document.getElementById("routingText").innerHTML = `🚶 ${Math.round(nearest.dist * 111)} m · ${nearest.station.bikes} bikes`; } }, () => { if(stations[0]) document.getElementById("nearestStationText").innerHTML = `📍 ${stations[0].name}`; }); }
+    function updateRideDisplay() { const container = document.getElementById("activeRideWidget"); if (!container) return; if (activeRide) { const minutes = Math.max(1, Math.floor((Date.now() - activeRide.startTime) / 60000)); const cost = activeRide.rate * minutes; container.innerHTML = `<div class="active-ride-banner"><strong><i class="fas fa-bicycle"></i> Ride Active</strong><br>Bike: ${activeRide.bikeId}<br>From: ${activeRide.stationName}<br>Time: ${minutes} min | ${activeRide.plan === "pay_per_min" ? `Cost: ₹${cost}` : "Free (pass)"}<br><button id="endRideBtn" class="btn-primary" style="margin-top: 8px; background:#EA580C;">End Ride</button></div>`; const btn = document.getElementById("endRideBtn"); if (btn) btn.onclick = () => showEndRideDialog(); } else { container.innerHTML = `<div class="tag">No active ride. Scan QR to unlock.</div>`; } }
+    function showEndRideDialog() { const options = stations.map(s => `<option value="${s.id}">${s.name} (${s.bikes} bikes)</option>`).join(''); const modalDiv = document.createElement("div"); modalDiv.className = "modal"; modalDiv.innerHTML = `<h3>End Ride</h3><p>Select parking station:</p><select id="endStationSelect" style="width:100%; padding:12px; border-radius:40px; margin:10px 0; border:1px solid #F97316;">${options}</select><div style="background:#FEF2F2; padding:8px; border-radius:16px; font-size:0.75rem; margin:8px 0;"><i class="fas fa-exclamation-triangle" style="color:#B91C1C;"></i> <strong>Rule:</strong> Parking outside stations incurs ₹100 fine.</div><button id="confirmEndBtn" class="btn-primary">Confirm & Pay</button><button id="cancelEndModalBtn" style="margin-top:8px; background:none; border:none; color:gray; width:100%; padding:10px;">Cancel</button>`; const backdrop = document.createElement("div"); backdrop.className = "overlay-backdrop"; document.body.appendChild(backdrop); document.body.appendChild(modalDiv); const cleanup = () => { backdrop.remove(); modalDiv.remove(); }; document.getElementById("confirmEndBtn").onclick = () => { const stationId = parseInt(document.getElementById("endStationSelect").value); endRide(stationId); cleanup(); }; document.getElementById("cancelEndModalBtn").onclick = cleanup; backdrop.onclick = cleanup; }
+    function endRide(stationId) { if (!activeRide) return false; const bike = bikes.find(b => b.id === activeRide.bikeId); if (!bike) return false; const destStation = stations.find(s => s.id === stationId); if (!destStation) return false; const minutes = Math.max(1, Math.floor((Date.now() - activeRide.startTime) / 60000)); let cost = 0; if (activeRide.plan === "pay_per_min") cost = activeRide.rate * minutes; if (cost > 0 && wallet < cost) { alert(`Insufficient balance: need ₹${cost}`); return false; } if (cost > 0) deductWallet(cost, `Ride ${activeRide.bikeId} - ${minutes} min`); else addTransaction('ride', 0, `Free ride (pass) - ${activeRide.bikeId} ${minutes} min`); bike.stationId = stationId; bike.available = true; updateBikeCounts(); updateMarkers(); alert(`Ride ended: ${minutes} min | ${cost > 0 ? `₹${cost} paid` : "free (pass)"}. Bike at ${destStation.name}.`); clearInterval(rideTimer); activeRide = null; rideTimer = null; updateRideDisplay(); return true; }
+    function unlockBike(bikeId) { if (activeRide) { alert("You have an active ride! End it first."); return false; } const bike = bikes.find(b => b.id === bikeId); if (!bike) { alert(`❌ Bike ID "${bikeId}" not found`); return false; } if (!bike.available) { alert(`🚲 Bike ${bikeId} in use`); return false; } const station = stations.find(s => s.id === bike.stationId); let rate = selectedVehicle === "Flash Move" ? 1 : 1.5; if (selectedPlan !== "pay_per_min") rate = 0; if (selectedPlan === "pay_per_min" && wallet < 10) { alert("Insufficient balance (min ₹10)."); return false; } if (selectedPlan !== "pay_per_min") { if (selectedPlan === "day_pass" && !deductWallet(49, "Day Pass Purchase")) return false; if (selectedPlan === "weekly_pass" && !deductWallet(99, "Weekly Pass Purchase")) return false; if (selectedPlan === "monthly_pass" && !deductWallet(199, "Monthly Pass Purchase")) return false; alert(`✅ ${selectedPlan.replace('_',' ')} activated! Unlimited rides.`); } bike.available = false; updateBikeCounts(); updateMarkers(); activeRide = { bikeId: bike.id, stationName: station.name, startTime: Date.now(), vehicle: selectedVehicle, plan: selectedPlan, rate: rate }; if (rideTimer) clearInterval(rideTimer); rideTimer = setInterval(() => updateRideDisplay(), 1000); updateRideDisplay(); alert(`✅ Bike ${bikeId} unlocked from ${station.name}! Enjoy!`); switchScreen('home'); return true; }
+    async function startCamera() { if (typeof Html5Qrcode === 'undefined') return; if (isScanning) return; const readerDiv = document.getElementById("qr-reader"); if (!readerDiv) return; if (qrScanner) { try { await qrScanner.stop(); await qrScanner.clear(); } catch(e) {} qrScanner = null; } readerDiv.innerHTML = ""; document.getElementById("retryCameraBtn").style.display = "none"; try { const stream = await navigator.mediaDevices.getUserMedia({ video: true }); stream.getTracks().forEach(track => track.stop()); qrScanner = new Html5Qrcode("qr-reader"); await qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 280, height: 280 } }, (decodedText) => { if (/^\d{4}$/.test(decodedText.trim())) { unlockBike(decodedText.trim()); stopCamera(); } else document.getElementById("scannerStatus").innerHTML = "⚠️ Invalid QR (need 4 digits)"; }, () => {}); isScanning = true; document.getElementById("scannerStatus").innerHTML = "✅ Camera active. Scan bike QR."; } catch(e) { document.getElementById("scannerStatus").innerHTML = "❌ Camera error. Use test mode."; document.getElementById("retryCameraBtn").style.display = "inline-block"; } }
+    async function stopCamera() { if (qrScanner && isScanning) { try { await qrScanner.stop(); await qrScanner.clear(); } catch(e) {} } isScanning = false; qrScanner = null; }
+    function populateTestSelect() { const sel = document.getElementById("testStationSelect"); if (sel) sel.innerHTML = stations.map(s => `<option value="${s.id}">${s.name} (${s.bikes} bikes)</option>`).join(''); }
+    function login(email) { if (!email || !email.toLowerCase().endsWith("@klu.ac.in")) { document.getElementById("loginErrorMsg").innerText = "Only @klu.ac.in emails allowed"; return false; } currentUser = email; return true; }
+    function updateProfile() { if (currentUser) { document.getElementById("profileName").innerText = currentUser.split('@')[0]; document.getElementById("profileEmail").innerText = currentUser; } }
+    const screensMap = { home: "homeScreen", scan: "scanScreen", rentals: "rentalsScreen", wallet: "walletScreen", profile: "profileScreen" };
+    let currentScreenId = "home";
+    async function switchScreen(screenId) { if (currentScreenId === "scan") await stopCamera(); Object.values(screensMap).forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("active-screen"); }); document.getElementById(screensMap[screenId]).classList.add("active-screen"); document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active")); document.querySelector(`[data-screen="${screenId}"]`).classList.add("active"); currentScreenId = screenId; if (screenId === "home" && map) { map.invalidateSize(); getUserLocation(); } if (screenId === "scan") setTimeout(() => startCamera(), 100); if (screenId !== "scan") stopCamera(); if (screenId === "profile") updateTransactionUI(); }
+    function refreshSelections() { document.querySelectorAll(".vehicle-option, .plan-option").forEach(el => el.classList.remove("selected")); document.querySelector(`.vehicle-option[data-vehicle="${selectedVehicle}"]`)?.classList.add("selected"); document.querySelector(`.plan-option[data-plan="${selectedPlan}"]`)?.classList.add("selected"); }
+    function showUPIPaymentModal() { const backdrop = document.createElement("div"); backdrop.className = "overlay-backdrop"; const modal = document.createElement("div"); modal.className = "modal"; modal.innerHTML = `<div class="text-center"><i class="fas fa-qrcode" style="font-size: 3rem;"></i><h3>UPI Payment (Demo)</h3><div class="tag">UPI: flashmaxx@okhdfcbank</div><p>Amount: ₹100</p><button id="simulateUpiSuccess" class="btn-primary" style="background:#10B981;">✅ Simulate Payment (Add ₹100)</button><button id="closeUpiModal" class="btn-primary btn-outline">Cancel</button></div>`; document.body.appendChild(backdrop); document.body.appendChild(modal); const close = () => { backdrop.remove(); modal.remove(); }; document.getElementById("simulateUpiSuccess").onclick = () => { addWalletFunds(100, "UPI Add Money"); close(); alert("₹100 added via UPI"); }; document.getElementById("closeUpiModal").onclick = close; backdrop.onclick = close; }
+    function loadDashboard() { document.getElementById("loginOverlay").style.display = "none"; document.getElementById("dashboard").style.display = "block"; updateProfile(); if (!map) initMap(); updateWallet(); updateBikeCounts(); populateTestSelect(); updateRideDisplay(); refreshSelections(); updateTransactionUI(); switchScreen('home'); }
+    function logout() { stopCamera(); if (rideTimer) clearInterval(rideTimer); activeRide = null; currentUser = null; document.getElementById("dashboard").style.display = "none"; document.getElementById("loginOverlay").style.display = "none"; document.getElementById("appWrapper").style.display = "none"; document.getElementById("landingPage").style.display = "block"; if (qrScanner) try { qrScanner.clear(); } catch(e){} isScanning = false; }
+    // Attach events and global startup
+    document.getElementById("doLoginBtn").onclick = () => { if(login(document.getElementById("collegeEmailInput").value)) loadDashboard(); };
+    document.getElementById("logoutBtn").onclick = logout;
+    document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => switchScreen(btn.dataset.screen); });
+    document.querySelectorAll(".vehicle-option").forEach(el => { el.onclick = () => { selectedVehicle = el.dataset.vehicle; refreshSelections(); }; });
+    document.querySelectorAll(".plan-option").forEach(el => { el.onclick = () => { selectedPlan = el.dataset.plan; refreshSelections(); }; });
+    document.getElementById("topupBtn").onclick = () => { addWalletFunds(100, "Quick Add"); alert("₹100 added"); };
+    document.getElementById("upiPaymentBtn").onclick = showUPIPaymentModal;
+    document.getElementById("testUnlockBtn").onclick = () => { if (activeRide) { alert("End current ride first"); return; } const stationId = parseInt(document.getElementById("testStationSelect").value); const bike = bikes.find(b => b.available && b.stationId === stationId); if (!bike) { alert("No bike available at this station"); return; } unlockBike(bike.id); };
+    document.getElementById("retryCameraBtn")?.addEventListener("click", async () => { await stopCamera(); startCamera(); });
+    document.getElementById("startRideBtnLanding").onclick = () => { document.getElementById("landingPage").style.display = "none"; document.getElementById("appWrapper").style.display = "block"; document.getElementById("loginOverlay").style.display = "flex"; document.getElementById("dashboard").style.display = "none"; if (map) map.invalidateSize(); };
+    document.getElementById("emergencyContactBtn")?.addEventListener("click", () => { alert("📞 Campus Security: +91 4562 123456 | Health Center: Ext. 101"); });
+    addTransaction('credit', 250, "Welcome bonus");
+    updateBikeCounts();
+</script>
+</body>
+</html>
+```
